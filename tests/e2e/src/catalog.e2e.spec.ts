@@ -51,7 +51,7 @@ describe('Catalogue: admin manages cakes, customers browse', () => {
     const base = { name: 'Invalid cake', description: 'something', categoryId: f.categoryId };
     expect((await api().post('/api/cakes').set(admin.auth).send({ ...base, variants: [] })).status).toBe(400);
     expect((await api().post('/api/cakes').set(admin.auth).send({ ...base, variants: [{ flavour: 'Vanilla', weightGrams: 500, eggless: false, price: 10.999 }] })).status).toBe(400);
-    expect((await api().post('/api/cakes').set(admin.auth).send({ ...base, categoryId: '11111111-1111-1111-1111-111111111111', variants: [{ flavour: 'Vanilla', weightGrams: 500, eggless: false, price: 10 }] })).status).toBe(404);
+    expect((await api().post('/api/cakes').set(admin.auth).send({ ...base, categoryId: '5a8f2c1e-7d3b-4e6a-9c1f-2b8d4e6a0f13', variants: [{ flavour: 'Vanilla', weightGrams: 500, eggless: false, price: 10 }] })).status).toBe(404);
   });
 
   it('refuses a duplicate cake name (409)', async () => {
