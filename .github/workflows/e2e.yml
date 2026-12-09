@@ -25,12 +25,25 @@ jobs:
           node-version: '22'
       - name: Create .env (throw-away passwords for this CI run only)
         run: cp .env.example .env
-      - name: Start the system
+      # Step 1: only the infrastructure. MySQL creates its 8 databases and users the first time it starts;
+      # doing this alone (no image builds at the same time) gives it the whole runner.
+      - name: Start the infrastructure (MySQL, Redis, RabbitMQ, Mailpit)
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --wait --wait-timeout 600 \
+            mysql redis rabbitmq mailpit
+      # Step 2: build the images and start the services.
+      - name: Start the services
         run: |
           docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build --wait --wait-timeout 900 \
-            mysql redis rabbitmq mailpit \
             auth-service user-service product-service cart-service inventory-service order-service payment-service notification-service \
             api-gateway
+      # Only when something above failed: print what MySQL says, so the reason is visible without downloading anything.
+      - name: Show MySQL details (only on failure)
+        if: failure()
+        run: |
+          docker ps -a
+          docker inspect --format '{{json .State.Health}}' cake-mysql || true
+          docker logs --tail 150 cake-mysql || true
       - name: Create the admin account
         run: |
           set -a; . ./.env; set +a
@@ -66,3 +79,4 @@ jobs:
       - name: Stop the system
         if: always()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml down -v
+        
