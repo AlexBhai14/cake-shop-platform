@@ -221,7 +221,8 @@ jobs:
   deploy:
     name: Deploy to Kubernetes
     needs: publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Off until a cluster exists. Turn on with the repository variable DEPLOY_ENABLED=true.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     # "production" is a GitHub Environment with REQUIRED REVIEWERS: the job waits here until you approve it.
     environment:
       name: production
